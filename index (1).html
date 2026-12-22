@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mantenimiento Bajaj CT100</title>
+<meta name="claude:search" content="Calculadora de mantenimiento para la moto Bajaj CT100. Se ingresan los kilómetros y muestra qué trabajos correspondían y cuáles vienen, con su fuente y un registro de lo hecho.">
+<style>
+:root{color-scheme:light;--bg:#eef0f2;--card:#fff;--ink:#17202a;--mut:#566270;--line:#cdd3da;--acc:#1457a8;--on:#fff;--due:#a8361c;--ok:#1d6b3c;--web:#7a4b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11161c;--card:#1b232c;--ink:#e8edf2;--mut:#9eabb8;--line:#35404c;--acc:#79b4ff;--on:#08192e;--due:#ff9478;--ok:#7bd39c;--web:#f0bc62}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11161c;--card:#1b232c;--ink:#e8edf2;--mut:#9eabb8;--line:#35404c;--acc:#79b4ff;--on:#08192e;--due:#ff9478;--ok:#7bd39c;--web:#f0bc62}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:0 0 12px}
+h2{font-size:1.1rem;margin:22px 0 8px}
+input,button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+#km{width:100%;font-size:2.2rem;font-weight:700;letter-spacing:.06em;text-align:right;border:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1;min-width:0}
+button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+article{background:var(--card);border-left:5px solid var(--line);padding:10px 12px;margin-bottom:8px}
+article.due{border-color:var(--due)}article.ok{border-color:var(--ok)}
+h3{font-size:1rem;margin:0}
+p{margin:4px 0}.m{color:var(--mut);font-size:.9rem}
+.src{font-size:.8rem;font-weight:700;color:var(--acc)}.web{color:var(--web)}
+.due .st{color:var(--due);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{padding:5px 9px;font-size:.9rem;color:var(--due);border-color:var(--due)}
+.chips button.done{color:var(--ok);border-color:var(--ok)}
+a{color:var(--acc)}
+</style></head><body><main>
+<h1>Mantenimiento de tu Bajaj CT100</h1>
+<label for="km">Kilómetros que marca la moto</label>
+<input id="km" type="number" inputmode="numeric" min="0" max="500000" placeholder="0">
+<div class="row"><button id="f0" aria-pressed="true">Todo</button><button id="f1" aria-pressed="false">Sin marcar</button></div>
+<p class="m">Tocá un kilometraje en rojo para marcarlo como hecho. Se guarda solo en este teléfono.</p>
+<p class="m"><b>También cuenta el tiempo</b> (manual oficial de Bajaj India, CT100 BS VI): 2.º service a los 4.500–5.000 km o 240 días; 3.º a los 9.500–10.000 km o 360 días; después cada 5.000 km o 120 días, lo que pase primero. La holgura de la cadena (20–30 mm) se mira a diario.</p>
+<h2>Lo que le hice</h2>
+<input id="what" placeholder="Qué le hiciste" aria-label="Qué le hiciste" style="width:100%">
+<div class="row"><input id="at" type="number" inputmode="numeric" min="0" placeholder="A los km" aria-label="A los km"><button id="add">Guardar</button></div>
+<div id="log"></div>
+<div id="out"></div>
+<h2>Fuentes oficiales</h2>
+<p class="m"><a href="https://www.bajajauto.com/pdf/Owner's-Manual-CT%20100%20-110-BS-VI.pdf" target="_blank" rel="noopener">Manual Bajaj CT100 BS VI (India)</a>: aceite al 1.er service y luego cada 10.000 km, con aceite Bajaj DTS-i 10000; completar cada 5.000.</p>
+<p class="m"><a href="https://grupouma.com/docs/Venezuela/manual-boxer-ct-100-es.pdf" target="_blank" rel="noopener">Manual Boxer CT100 de UMA (Venezuela)</a>: aceite cada 5.000 km o 3 meses.</p>
+<h2>Qué significa cada fuente</h2>
+<p class="m"><span class="src">Manual</span>: tablas de las páginas 24 a 27, pasadas desde tus fotos. Los primeros servicios tienen margen (500–750, 4500–5000 y 9500–10000 km). Después de 30.000 km la app repite el ciclo de 15.000 a 30.000: eso es una suposición mía, no está en las fotos.</p>
+<p class="m"><span class="src web">Internet</span>: búsqueda web, no el manual. Fuente: <a href="https://www.elespectador.com/autos/como-saber-si-la-cadena-de-la-moto-ya-necesita-cambio/" target="_blank" rel="noopener">El Espectador, sobre cadenas de moto en general</a>.</p>
+</main><script>
+// nombre|acciones|patrón de 500,5000,10000,15000,20000,25000,30000|nota
+const D=`Motor y combustible
+Lavar y secar la moto|Lavar|0100000|El manual solo marca los 5.000 km. Que no entre agua al tanque, escape ni parte eléctrica.
+Cambiar aceite de motor|Reemplazar|1010101|SAE 10W30 SL / JASO MA2
+Completar aceite de motor|Llenar|0101010|
+Filtro de aceite|Reemplazar|1010101|
+Colador de aceite|Limpiar|1010101|
+Filtro centrífugo del chasis|Limpiar|1000101|
+Bujía|Limpiar, ajustar o reemplazar|0010101|
+Filtro de aire: limpieza|Limpiar|1110110|
+Filtro de aire: cambio|Reemplazar|0001001|
+Cubierta del filtro de aire: limpieza|Limpiar|1110110|
+Cubierta del filtro de aire: cambio|Reemplazar|0001001|
+Filtro de papel|Reemplazar|0001001|
+Filtro de válvula de combustible|Reemplazar|0001001|
+Cuba del grifo de combustible|Limpiar|0001001|
+Conducto de goma del carburador|Comprobar y reemplazar si hace falta|0000100|
+Tubo de combustible: revisión|Comprobar|1110110|
+Tubo de combustible: cambio|Reemplazar|0001001|
+Luz de válvula|Comprobar y ajustar|1111111|
+Tubo de ventilación del motor|Comprobar|1111111|
+Ralentí / CO%|Comprobar y ajustar|1111111|
+Mangueras SAI y EVAP|Comprobar y reemplazar si están dañadas|1111111|
+Drenaje del EVAP|Limpiar|1111111|
+Orificio de drenaje del silenciador|Limpiar|0111111|
+Tubo del silenciador|Limpiar|0111111|
+Transmisión y frenos
+Cadena no sellada (incluye tensado)|Limpiar, lubricar y ajustar|1111111|
+Palanca de freno y pivote del pedal|Comprobar, lubricar, reemplazar si hace falta|0111111|Usar la grasa recomendada
+Palanca de freno y pivote: primera revisión|Comprobar|1000000|
+Forros o pastillas: desgaste|Comprobar y reemplazar si hace falta|1110110|
+Forros o pastillas: cambio|Reemplazar|0001001|
+Cables y pedal de freno trasero|Comprobar y ajustar holgura|1111111|
+Electricidad
+Electrolito de la batería|Comprobar y ajustar|1111111|No aplica a baterías VRLA
+Cableado, batería y abrazaderas|Comprobar, ajustar y apretar|1111111|
+Tambor de contacto|Comprobar y limpiar|1111111|WD40 o equivalente
+Contactos de mandos del manubrio|Comprobar y limpiar|1111111|WD40 o equivalente
+Chasis y ruedas
+Holgura de la dirección|Comprobar y ajustar|1111111|
+Rodamientos de la dirección|Comprobar, limpiar, lubricar, reemplazar si hace falta|0010101|Grasa HP Lithon RR3 o similar
+Pasador del caballete central y lateral|Limpiar y lubricar|0010101|Usar la grasa recomendada
+Pivote del brazo oscilante (buje no silencioso)|Lubricar|0111111|
+Apriete de todos los sujetadores|Comprobar y apretar|1111111|
+Soportes amortiguadores del motor|Comprobar|0001001|
+Palancas y pedal de arranque|Lubricación general (L)|1111111|Usar la grasa recomendada
+Tensión de radios, ambas ruedas|Comprobar y apretar|1111111|
+Sello antipolvo de horquilla y fuelle|Limpiar|0111111|`;
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString('es-AR');
+let S={km:'',h:{}},only=false;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('ct100')))}catch(e){}
+const save=()=>{try{localStorage.setItem('ct100',JSON.stringify(S))}catch(e){}};
+function due(p,km){const a=[],base=[500,5000,10000];let n;
+for(let i=0;;i++){const k=i<3?base[i]:(i-1)*5000;const c=i<7?i:3+(i-3)%4;
+if(p[c]=='1'){if(k<=km)a.push(k);else{n=k;break}}if(i>200)break}return[a,n]}
+const web=[];
+function card(name,act,past,next,note,isWeb){
+const pend=past.filter(k=>!S.h[name+k]);if(only&&!pend.length)return'';
+const chip=k=>`<button class="${S.h[name+k]?'done':''}" data-k="${name+k}" aria-pressed="false">${S.h[name+k]?'✓ ':''}${f(k)}</button>`;
+const old=past.slice(0,-6),oldP=old.filter(k=>!S.h[name+k]).length;
+return`<article class="${pend.length?'due':past.length?'ok':''}"><span class="src ${isWeb?'web':''}">${isWeb?'Internet':'Manual'}</span><h3>${name}</h3><p class="m">${act}${note?'. '+note:''}</p>
+${past.length?`<p class="st">Correspondía a los:</p><div class="chips">${past.slice(-6).map(chip).join('')}</div>`:''}
+${old.length?`<p class="m">Y ${old.length} anteriores (${oldP} sin marcar)</p>`:''}
+<p>Próximo: <b>${next?f(next)+' km':'—'}</b></p></article>`}
+function draw(){const km=Math.min(+S.km||0,500000);let h='';
+const past=[];for(let k=500;k<=km;k+=500)past.push(k);
+h+='<h2>Cada 500 km</h2>'+card('Cadena: limpiar, lubricar y revisar tensión','Antes si anduviste con lluvia, barro o polvo',past,(Math.floor(km/500)+1)*500,'El manual la marca en sus servicios (abajo)',true);
+for(const l of D.split('\n')){const[n,a,p,t]=l.split('|');if(!a){h+=`<h2>${n}</h2>`;continue}
+const[x,y]=due(p,km);h+=card(n,a,x,y,t)}
+$('out').innerHTML=h}
+if(!S.s500){['Cadena: limpiar, lubricar y revisar tensión',...D.split('\n').filter(l=>(l.split('|')[2]||'')[0]=='1').map(l=>l.split('|')[0])].forEach(n=>S.h[n+500]=1);if(!S.km)S.km=500;S.s500=1;save()}
+if(!S.s3300){S.log=S.log||[];S.log.push({w:'Cambio de aceite',k:3300});if(+S.km<3300)S.km=3300;S.s3300=1;save()}
+function drawLog(){$('log').textContent='';S.log.forEach((r,i)=>{const a=document.createElement('article'),t=document.createElement('p'),b=document.createElement('button');a.className='ok';t.textContent=f(r.k)+' km: '+r.w+(/cambio de aceite/i.test(r.w)?'. Próximo sugerido: '+f(r.k+5000)+' km':'');b.textContent='Borrar';b.onclick=()=>{S.log.splice(i,1);save();drawLog()};a.append(t,b);$('log').append(a)})}
+$('add').onclick=()=>{const w=$('what').value.trim(),k=+$('at').value;if(!w||!k)return;S.log.push({w,k});$('what').value=$('at').value='';save();drawLog()};
+drawLog();
+$('km').value=S.km;
+$('km').oninput=e=>{S.km=e.target.value;save();draw()};
+$('out').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.h[k]?delete S.h[k]:S.h[k]=1;save();draw()};
+[0,1].forEach(i=>$('f'+i).onclick=()=>{only=!!i;$('f0').setAttribute('aria-pressed',!i);$('f1').setAttribute('aria-pressed',!!i);draw()});
+draw();
+</script></body></html>
